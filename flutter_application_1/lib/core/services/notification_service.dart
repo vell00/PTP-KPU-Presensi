@@ -117,7 +117,7 @@ class NotificationService {
 
   /// Schedules recurring weekday (Monday–Friday) reminders in WITA (Asia/Makassar):
   /// - 07:30 WITA: Pengingat Presensi Masuk
-  /// - 16:30 WITA: Pengingat Presensi Pulang (warning 1,5% Tukin penalty if missed)
+  /// - 16:00 (Sen–Kam) / 16:30 (Jum) WITA: Pengingat Presensi Pulang
   Future<void> scheduleDailyReminders() async {
     if (!_isMobilePlatform) return;
     await init();
@@ -188,7 +188,7 @@ class NotificationService {
           id: _checkOutBaseId + weekday,
           title: 'Pengingat Presensi Pulang ($outLabel WITA)',
           body:
-              'Sudah waktunya pulang kerja ($outLabel WITA). Jangan lupa absen pulang! Lupa absen pulang (TAP) memotong Tukin sebesar 1,5%.',
+              'Sudah waktunya pulang kerja ($outLabel WITA). Jangan lupa lakukan presensi pulang sebelum batas pukul 18:00 WITA.',
           scheduledDate: checkOutTime,
           notificationDetails: reminderDetails,
           androidScheduleMode: scheduleMode,

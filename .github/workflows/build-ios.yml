@@ -1,0 +1,63 @@
+name: Build iOS (Unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'flutter_application_1/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build-ios:
+    name: Build Presensi KPU Sulut iOS (.ipa)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Precache iOS artifacts
+        working-directory: flutter_application_1
+        run: flutter precache --ios
+
+      - name: Install Flutter dependencies
+        working-directory: flutter_application_1
+        run: flutter pub get
+
+      - name: Run Flutter unit & widget tests
+        working-directory: flutter_application_1
+        run: flutter test
+
+      - name: Install iOS CocoaPods dependencies
+        working-directory: flutter_application_1/ios
+        run: pod install --repo-update
+
+      - name: Build iOS Release (No Codesign)
+        working-directory: flutter_application_1
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Runner.app into Unsigned IPA
+        working-directory: flutter_application_1
+        run: |
+          rm -rf build/ios/ipa
+          mkdir -p build/ios/ipa/Payload
+          cp -a build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r -y presensi-kpu-sulut-ios-unsigned.ipa Payload
+          ls -lh presensi-kpu-sulut-ios-unsigned.ipa
+
+      - name: Upload iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: presensi-kpu-sulut-ios-unsigned
+          path: flutter_application_1/build/ios/ipa/presensi-kpu-sulut-ios-unsigned.ipa
+          retention-days: 30
