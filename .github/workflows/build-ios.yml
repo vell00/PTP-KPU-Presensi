@@ -2,6 +2,16 @@ name: Build iOS (Unsigned IPA)
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mesin macOS GitHub Runner'
+        required: false
+        default: 'macos-15'
+        type: choice
+        options:
+          - macos-15
+          - macos-14
+          - macos-latest
   push:
     branches:
       - main
@@ -12,7 +22,7 @@ on:
 jobs:
   build-ios:
     name: Build Presensi KPU Sulut iOS (.ipa)
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15' }}
 
     steps:
       - name: Checkout repository
